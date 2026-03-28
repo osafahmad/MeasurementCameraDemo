@@ -1,97 +1,89 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# MeasurementCameraDemo
 
-# Getting Started
+A React Native CLI app that opens a camera preview and lets you start a mock measurement session.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Stack
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **React Native CLI** (not Expo)
+- React Native 0.84.1 / React 19
+- TypeScript (strict)
+- [react-native-vision-camera](https://github.com/mrousavy/react-native-vision-camera) v4 for the camera
+- react-native-safe-area-context for insets
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## Prerequisites
 
-# OR using Yarn
-yarn start
+Make sure your environment is set up for React Native CLI development:
+https://reactnative.dev/docs/set-up-your-environment
+
+You'll need:
+- Node >= 22
+- Xcode (iOS)
+- Android Studio + SDK (Android)
+- CocoaPods (`gem install cocoapods`)
+
+---
+
+## Install dependencies
+
+```bash
+npm install
+cd ios && pod install && cd ..
 ```
 
-## Step 2: Build and run your app
+`pod install` is required because react-native-vision-camera ships native code.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+---
 
-### Android
+## Run on iOS
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Or open `ios/MeasurementCameraDemo.xcworkspace` in Xcode and hit Run.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+> Camera preview requires a **physical device** — iOS Simulator has no camera hardware. The app handles this gracefully and shows a fallback message on simulator.
 
-## Step 3: Modify your app
+---
 
-Now that you have successfully run the app, let's make changes!
+## Run on Android
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```bash
+npm run android
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+The app will prompt for camera permission on first launch. Grant it to see the live preview.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+## Project structure
 
-You've successfully run and modified your React Native App. :partying_face:
+```
+src/
+  components/
+    CameraPreview.tsx     - camera permission handling + live preview
+    SessionInfo.tsx       - displays session result or error
+  screens/
+    MeasurementScreen.tsx - main screen
+  services/
+    sessionService.ts     - mock API (1-2s delay, 80/20 success/fail)
+  types/
+    session.ts            - shared TypeScript interfaces
+  utils/
+    formatDate.ts         - ISO string -> readable date
+App.tsx
+```
 
-### Now what?
+---
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Assumptions & shortcuts
 
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Mock API** — `sessionService.ts` simulates a real API with a random delay and an 80% success rate. The `sessionId` is hardcoded as `"abc123"` per the spec (a real implementation would return this from the server).
+- **No navigation library** — the spec asks for a single screen, so there's no React Navigation setup. `MeasurementScreen` is rendered directly from `App.tsx`.
+- **No state management library** — local `useState` is sufficient for a single screen with three pieces of state.
+- **Camera on simulator** — `useCameraDevice('back')` returns `undefined` on iOS Simulator. The app shows a "No camera device available" message instead of crashing.
+- **Date formatting** — uses `toLocaleString('en-US')` which works reliably on Hermes (RN 0.84 ships full ICU data). No polyfill needed.
